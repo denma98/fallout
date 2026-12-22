@@ -136,9 +136,9 @@ func TestLab(t *testing.T) {
 	mk := func(ids ...int64) (r report) {
 		var js []string
 		for _, id := range ids {
-			js = append(js, fmt.Sprintf(`{"Verdict":"executed","Job":{"RunID":%d,"Permissions":{"id-token":"write"},"SecretSource":"Actions","Reach":{"secrets":["LAB_FAKE_TOKEN"]}}}`, id))
+			js = append(js, fmt.Sprintf(`{"Verdict":"executed","Job":{"RunID":%d,"Permissions":{"contents":"read"},"SecretSource":"Actions","Reach":{"secrets":["LAB_FAKE_TOKEN"]}}}`, id))
 		}
-		if err := json.Unmarshal([]byte(`{"counts":{"executed":3,"other-sha":9,"clean":3},"jobs":[`+strings.Join(js, ",")+`]}`), &r); err != nil {
+		if err := json.Unmarshal([]byte(`{"counts":{"executed":3,"other-sha":9,"clean":3},"checklist":[{"kind":"oidc"}],"jobs":[`+strings.Join(js, ",")+`]}`), &r); err != nil {
 			t.Fatal(err)
 		}
 		return r

@@ -27,7 +27,8 @@ type Download struct {
 type Log struct {
 	Downloads []Download
 	// Permissions are the GITHUB_TOKEN permissions the job was given,
-	// keyed like workflow syntax ("id-token": "write").
+	// keyed like workflow syntax ("pull-requests": "write"). The runner
+	// does not log id-token.
 	Permissions map[string]string
 	// SecretSource is "Actions", "Dependabot", "None", …
 	SecretSource string

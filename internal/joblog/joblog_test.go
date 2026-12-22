@@ -14,7 +14,7 @@ func stamp(lines ...string) string {
 
 func TestParse(t *testing.T) {
 	l, err := Parse(strings.NewReader(stamp(
-		"##[group]GITHUB_TOKEN Permissions", "Contents: read", "IdToken: write", "PullRequests: write", "##[endgroup]",
+		"##[group]GITHUB_TOKEN Permissions", "Contents: read", "Metadata: read", "PullRequests: write", "##[endgroup]",
 		"Secret source: Actions",
 		"Download action repository 'Tj-Actions/Changed-Files/sub@v45' (SHA:"+strings.ToUpper(bad)+")",
 		"Download immutable action package 'actions/checkout@v4'", "Version: 4.2.2", "Source commit SHA: "+good,
@@ -39,7 +39,7 @@ func TestParse(t *testing.T) {
 			t.Errorf("got %+v want %+v", l.Downloads[i], want[i])
 		}
 	}
-	if !l.SetupComplete || l.SecretSource != "Actions" || l.Permissions["id-token"] != "write" || l.Permissions["pull-requests"] != "write" || l.Permissions["contents"] != "read" {
+	if !l.SetupComplete || l.SecretSource != "Actions" || l.Permissions["pull-requests"] != "write" || l.Permissions["contents"] != "read" {
 		t.Errorf("%+v", l)
 	}
 }

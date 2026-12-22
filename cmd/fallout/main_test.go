@@ -23,6 +23,8 @@ const (
 	token   = "ghs_test_token"
 )
 
+// Real runner logs list the token's permissions but never id-token, which only
+// the workflow file shows (seen in the lab, December 2026).
 func jobLog(perms, secrets string, downloads ...string) string {
 	s := "##[group]GITHUB_TOKEN Permissions\n" + perms + "\n##[endgroup]\nSecret source: " + secrets + "\nPrepare all required actions\n"
 	for _, d := range downloads {
@@ -156,7 +158,7 @@ func newFake(t *testing.T) (*fake, string) {
 		},
 		"org/deploy": {
 			// Nested: the workflow only names org/shared-action.
-			ok(2, ".github/workflows/deploy.yml", "ship", jobLog("Contents: write\nIdToken: write", "Actions", dl("org/shared-action@v1", other), direct)),
+			ok(2, ".github/workflows/deploy.yml", "ship", jobLog("Contents: write\nMetadata: read", "Actions", dl("org/shared-action@v1", other), direct)),
 			rerun,
 		},
 		"org/forks":  {fork},
@@ -167,7 +169,7 @@ func newFake(t *testing.T) (*fake, string) {
 	const ci = "jobs:\n  build:\n    steps:\n      - uses: tj-actions/changed-files@v45\n      - run: x\n        env: {A: '${{ secrets.CODECOV }}'}\n  lint: {steps: [{run: x}]}\n"
 	f.files = map[string]string{
 		"org/public/.github/workflows/ci.yml": ci, "org/forks/.github/workflows/ci.yml": ci, "org/old/.github/workflows/ci.yml": ci, "org/deploy/.github/workflows/ci.yml": ci,
-		"org/deploy/.github/workflows/deploy.yml": "jobs:\n  ship:\n    environment: prod\n    steps:\n      - uses: org/shared-action@v1\n      - uses: aws-actions/configure-aws-credentials@v4\n        with: {role-to-assume: 'arn:aws:iam::111122223333:role/ship'}\n      - run: x\n        env: {N: '${{ secrets.NPM_TOKEN }}'}\n",
+		"org/deploy/.github/workflows/deploy.yml": "jobs:\n  ship:\n    environment: prod\n    permissions: {contents: write, id-token: write}\n    steps:\n      - uses: org/shared-action@v1\n      - uses: aws-actions/configure-aws-credentials@v4\n        with: {role-to-assume: 'arn:aws:iam::111122223333:role/ship'}\n      - run: x\n        env: {N: '${{ secrets.NPM_TOKEN }}'}\n",
 	}
 	// Logs live on another host, which must never see the token.
 	st := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -49,14 +49,16 @@ GitHub's log retention and an interrupted scan can resume.
 
 For each affected job, fallout reads the workflow file at that run's commit and
 lists what the job could reach: secrets, the cloud roles it signs in to, and
-the `GITHUB_TOKEN` permissions the runner logged. P1 items are confirmed
+the `GITHUB_TOKEN` permissions the runner logged. The runner never logs
+`id-token`, so that one comes from the workflow file. P1 items are confirmed
 executions involving public repositories (whose logs are public), cloud roles,
 jobs given every secret, or secrets with powerful-looking names.
 
 ## Limitations
 
-- **Tested against a simulated GitHub API only**, not yet a live organisation.
-  [lab/](lab/README.md) reproduces a tag hijack in a real one to check this.
+- Checked against real GitHub in one small [lab](lab/README.md) (15 runs, one
+  repository, hosted runners). Large organisations, GitHub Enterprise Server and
+  self-hosted runners are untested.
 - Secrets used inside a called reusable workflow are not read; the calling job
   is reported.
 - For `pull_request` runs, GitHub runs a merge commit; the workflow is read at

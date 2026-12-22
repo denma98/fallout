@@ -6,18 +6,23 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"embed"
 	"encoding/base64"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
+
+	"github.com/denma98/fallout/internal/gh"
 )
 
 //go:embed all:files
@@ -294,7 +299,9 @@ func (l *lab) run() (err error) {
 type report struct {
 	Headline string
 	Counts   map[string]int
-	Jobs     []struct {
+	// Checklist must contain the OIDC warning for the direct workflow.
+	Checklist []struct{ Kind string }
+	Jobs      []struct {
 		Verdict string
 		Job     struct {
 			RunID        int64
@@ -330,7 +337,7 @@ func (l *lab) check(r report) []string {
 		}
 		delete(want, j.Job.RunID)
 		if w == "direct" {
-			if j.Job.Permissions["id-token"] != "write" {
+			if j.Job.Permissions["contents"] != "read" {
 				bad = append(bad, fmt.Sprintf("token permissions not read from the log: %v", j.Job.Permissions))
 			}
 			if j.Job.SecretSource != "Actions" {
@@ -343,6 +350,13 @@ func (l *lab) check(r report) []string {
 	}
 	for id, w := range want {
 		bad = append(bad, fmt.Sprintf("MISSED run %d (%s)", id, w))
+	}
+	oidc := false
+	for _, it := range r.Checklist {
+		oidc = oidc || it.Kind == "oidc"
+	}
+	if !oidc {
+		bad = append(bad, "the job's access to OIDC tokens is not on the checklist")
 	}
 	// Three phases of five workflows: 3 hijacked; the pinned workflow
 	// always, and the other three outside the hijack, use the original.
@@ -367,15 +381,25 @@ func (l *lab) verify() error {
 	if err != nil {
 		return err
 	}
-	log, err := l.gh("api", fmt.Sprintf("repos/%s/%s/actions/jobs/%s/logs", l.org, app, id))
+	jobID, err := strconv.ParseInt(id, 10, 64)
 	if err != nil {
-		return err
-	}
-	if err := os.WriteFile(filepath.Join(l.dir, "sample-job.log"), []byte(log), 0o644); err != nil {
 		return err
 	}
 	token, err := l.gh("auth", "token")
 	if err != nil {
+		return err
+	}
+	// Not through gh: it refuses to print logs with colour codes.
+	body, err := gh.New("https://api.github.com", token).JobLog(context.Background(), l.org+"/"+app, jobID)
+	if err != nil {
+		return err
+	}
+	log, err := io.ReadAll(body)
+	body.Close()
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(l.dir, "sample-job.log"), log, 0o644); err != nil {
 		return err
 	}
 	// A fresh database, so nothing is answered from an earlier scan.

@@ -65,7 +65,7 @@ func Checklist(r *scan.Result) []Item {
 		}
 		noSecrets := j.SecretSource == "None"
 		if j.Reach == nil {
-			add(up(public), "investigate", j.Repo, j.Workflow, "Work out by hand which secrets this workflow uses", why+"; workflow file unavailable: "+j.ReachError, j.URL)
+			add(up(public), "investigate", j.Repo, j.Workflow, "Work out by hand which secrets and cloud roles this workflow uses", why+"; workflow file unavailable: "+j.ReachError, j.URL)
 		} else {
 			if !noSecrets {
 				for _, s := range j.Reach.Secrets {
@@ -113,7 +113,8 @@ func Checklist(r *scan.Result) []Item {
 	return out
 }
 
-// permissions prefers what the runner logged over the workflow file.
+// permissions prefers what the runner logged over the workflow file. The log
+// never mentions id-token, so use perm for that.
 func permissions(j *store.Job) map[string]string {
 	if len(j.Permissions) > 0 {
 		return j.Permissions
@@ -126,6 +127,9 @@ func permissions(j *store.Job) map[string]string {
 
 func perm(j *store.Job, k string) string {
 	p := permissions(j)
+	if k == "id-token" && p[k] == "" && j.Reach != nil {
+		p = j.Reach.Permissions
+	}
 	if p[k] == "" {
 		return p["all"]
 	}
