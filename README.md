@@ -56,6 +56,7 @@ jobs given every secret, or secrets with powerful-looking names.
 ## Limitations
 
 - **Tested against a simulated GitHub API only**, not yet a live organisation.
+  [lab/](lab/README.md) reproduces a tag hijack in a real one to check this.
 - Secrets used inside a called reusable workflow are not read; the calling job
   is reported.
 - For `pull_request` runs, GitHub runs a merge commit; the workflow is read at
