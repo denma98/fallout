@@ -1,0 +1,9 @@
+name: nested
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: __ORG__/fallout-lab-wrapper@v1

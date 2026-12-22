@@ -1,0 +1,13 @@
+name: direct
+on: workflow_dispatch
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: __ORG__/fallout-lab-action@v1
+      - run: test -n "$LAB_TOKEN"
+        env:
+          LAB_TOKEN: ${{ secrets.LAB_FAKE_TOKEN }}

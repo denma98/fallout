@@ -1,0 +1,7 @@
+name: fallout lab action
+description: Harmless stand-in for a hijacked version. It only prints a line.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: echo "fallout lab action, HIJACKED version (harmless)"

@@ -1,0 +1,6 @@
+name: local wrapper
+description: Composite action stored in the application repository itself.
+runs:
+  using: composite
+  steps:
+    - uses: __ORG__/fallout-lab-action@v1

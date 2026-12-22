@@ -1,0 +1,6 @@
+name: fallout lab wrapper
+description: Composite action that uses the lab action, so workflows never name it.
+runs:
+  using: composite
+  steps:
+    - uses: __ORG__/fallout-lab-action@v1

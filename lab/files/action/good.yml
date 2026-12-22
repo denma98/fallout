@@ -1,0 +1,7 @@
+name: fallout lab action
+description: Harmless test action for the fallout lab.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: echo "fallout lab action, original version"
