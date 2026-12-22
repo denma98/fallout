@@ -71,3 +71,7 @@ jobs given every secret, or secrets with powerful-looking names.
 ## Development
 
     go test ./...
+
+## License
+
+[MIT](LICENSE)
